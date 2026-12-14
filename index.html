@@ -425,10 +425,48 @@
         <section id="metar-grid" class="metar-grid" aria-live="polite">
             <!-- Empty State Placeholder (Hide or remove this when cards are added) -->
             <div id="empty-state" class="empty-state">
-                <h2 class="empty-state-title">No METARs Tracked Yet</h2>
-                <p class="empty-state-text">
-                    Enter a station ICAO and paste a raw METAR report above to populate your weather board.
-                </p>
+                <script>
+        // DOM Element References
+        const metarForm = document.getElementById('metar-form');
+        const icaoInput = document.getElementById('icao-input');
+        const metarInput = document.getElementById('metar-input');
+        const metarGrid = document.getElementById('metar-grid');
+        const emptyState = document.getElementById('empty-state');
+        const cardTemplate = document.getElementById('metar-card-template');
+        const zuluClock = document.getElementById('zulu-clock');
+
+        // 1. Live Zulu Clock (Runs immediately on page load)
+        function updateZuluClock() {
+            const now = new Date();
+            const hours = String(now.getUTCHours()).padStart(2, '0');
+            const minutes = String(now.getUTCMinutes()).padStart(2, '0');
+            const seconds = String(now.getUTCSeconds()).padStart(2, '0');
+
+            if (zuluClock) {
+                zuluClock.textContent = `${hours}:${minutes}:${seconds}Z`;
+            }
+        }
+
+        updateZuluClock();
+        setInterval(updateZuluClock, 1000);
+
+        // 2. Form Submission Hook (Only runs if #metar-form exists in your HTML)
+        if (metarForm) {
+            metarForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+
+                const icao = icaoInput ? icaoInput.value.trim().toUpperCase() : '';
+                const rawMetar = metarInput ? metarInput.value.trim().toUpperCase() : '';
+
+                if (!rawMetar) return;
+
+                // TODO: Add your METAR parsing and card rendering logic here
+
+                console.log('Submitted:', { icao, rawMetar });
+                metarForm.reset();
+            });
+        }
+    </script>
             </div>
         </section>
 
