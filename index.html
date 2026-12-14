@@ -421,37 +421,6 @@
     <!-- Main Content -->
     <main class="container main-content">
 
-        <!-- Input Section -->
-        <section class="input-panel" aria-label="Add METAR Report">
-            <form id="metar-form" class="metar-form">
-                <div class="form-group">
-                    <label for="icao-input" class="form-label">Station ICAO</label>
-                    <input
-                        type="text"
-                        id="icao-input"
-                        class="form-input input-icao"
-                        maxlength="4"
-                        placeholder="ICAO"
-                        autocomplete="off">
-                </div>
-
-                <div class="form-group">
-                    <label for="metar-input" class="form-label">Raw METAR String</label>
-                    <input
-                        type="text"
-                        id="metar-input"
-                        class="form-input"
-                        placeholder="Paste raw METAR string here..."
-                        autocomplete="off"
-                        required>
-                </div>
-
-                <button type="submit" id="add-metar-btn" class="btn-primary">
-                    Add METAR
-                </button>
-            </form>
-        </section>
-
         <!-- Responsive Card Grid Container -->
         <section id="metar-grid" class="metar-grid" aria-live="polite">
             <!-- Empty State Placeholder (Hide or remove this when cards are added) -->
