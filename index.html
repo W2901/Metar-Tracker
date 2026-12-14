@@ -498,42 +498,37 @@
         const cardTemplate = document.getElementById('metar-card-template');
         const zuluClock = document.getElementById('zulu-clock');
 
-        // Form Submission Hook
-        metarForm.addEventListener('submit', (event) => {
-            event.preventDefault();
+        // 1. Live Zulu Clock (Runs immediately on page load)
+        function updateZuluClock() {
+            const now = new Date();
+            const hours = String(now.getUTCHours()).padStart(2, '0');
+            const minutes = String(now.getUTCMinutes()).padStart(2, '0');
+            const seconds = String(now.getUTCSeconds()).padStart(2, '0');
 
-            const icao = icaoInput.value.trim().toUpperCase();
-            const rawMetar = metarInput.value.trim().toUpperCase();
+            if (zuluClock) {
+                zuluClock.textContent = `${hours}:${minutes}:${seconds}Z`;
+            }
+        }
 
-            if (!rawMetar) return;
+        updateZuluClock();
+        setInterval(updateZuluClock, 1000);
 
-            function updateZuluClock() {
-  const now = new Date();
-  const hours = String(now.getUTCHours()).padStart(2, '0');
-  const minutes = String(now.getUTCMinutes()).padStart(2, '0');
-  const seconds = String(now.getUTCSeconds()).padStart(2, '0');
-  
-  const clockElement = document.getElementById('zulu-clock');
-  if (clockElement) {
-    clockElement.textContent = `${hours}:${minutes}:${seconds}Z`;
-  }
-}
+        // 2. Form Submission Hook (Only runs if #metar-form exists in your HTML)
+        if (metarForm) {
+            metarForm.addEventListener('submit', (event) => {
+                event.preventDefault();
 
-// Run immediately so there isn't a 1-second delay on load, then update every second
-updateZuluClock();
-setInterval(updateZuluClock, 1000);
+                const icao = icaoInput ? icaoInput.value.trim().toUpperCase() : '';
+                const rawMetar = metarInput ? metarInput.value.trim().toUpperCase() : '';
 
-            // TODO: Add your METAR parsing logic here
-            // TODO: Clone `cardTemplate`, populate `[data-field="..."]` elements, and append to `metarGrid`
-            // TODO: Hide `emptyState` when cards are present and save state (e.g., localStorage)
+                if (!rawMetar) return;
 
-            console.log('Submitted:', { icao, rawMetar });
+                // TODO: Add your METAR parsing and card rendering logic here
 
-            // Clear inputs after submission
-            metarForm.reset();
-        });
-
-        // TODO: Add your Zulu clock interval, card deletion listener, and localStorage initialization here
+                console.log('Submitted:', { icao, rawMetar });
+                metarForm.reset();
+            });
+        }
     </script>
 </body>
 </html>
