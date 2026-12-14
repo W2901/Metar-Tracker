@@ -507,6 +507,22 @@
 
             if (!rawMetar) return;
 
+            function updateZuluClock() {
+  const now = new Date();
+  const hours = String(now.getUTCHours()).padStart(2, '0');
+  const minutes = String(now.getUTCMinutes()).padStart(2, '0');
+  const seconds = String(now.getUTCSeconds()).padStart(2, '0');
+  
+  const clockElement = document.getElementById('zulu-clock');
+  if (clockElement) {
+    clockElement.textContent = `${hours}:${minutes}:${seconds}Z`;
+  }
+}
+
+// Run immediately so there isn't a 1-second delay on load, then update every second
+updateZuluClock();
+setInterval(updateZuluClock, 1000);
+
             // TODO: Add your METAR parsing logic here
             // TODO: Clone `cardTemplate`, populate `[data-field="..."]` elements, and append to `metarGrid`
             // TODO: Hide `emptyState` when cards are present and save state (e.g., localStorage)
