@@ -5,49 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AeroMETAR | Aviation Weather Tracker</title>
 
-    <!-- Modern Fonts: Inter (UI) & JetBrains Mono (Aviation Telemetry/Data) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* ==========================================================================
-           1. CSS Custom Properties (Theme Variables)
-           ========================================================================== */
         :root {
             --bg-body: #090d16;
             --bg-surface: #0f172a;
             --bg-surface-alt: #0b1120;
             --bg-input: #060911;
-
             --border-color: #1e293b;
-            --border-focus: #38bdf8;
-
             --text-primary: #f8fafc;
             --text-secondary: #94a3b8;
             --text-muted: #64748b;
-
             --accent-primary: #38bdf8;
-            --accent-hover: #7dd3fc;
-            --accent-text: #090d16;
-
-            /* FAA Flight Category Colors */
             --cat-vfr: #34d399;
             --cat-mvfr: #38bdf8;
             --cat-ifr: #fb7185;
             --cat-lifr: #e879f9;
-
             --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
-
-            --radius-sm: 0.5rem;
             --radius-md: 0.75rem;
             --radius-lg: 1rem;
         }
 
-        /* ==========================================================================
-           2. Base & Reset Styles
-           ========================================================================== */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -62,7 +44,6 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            -webkit-font-smoothing: antialiased;
         }
 
         .container {
@@ -72,9 +53,6 @@
             padding: 0 1.25rem;
         }
 
-        /* ==========================================================================
-           3. Header
-           ========================================================================== */
         .app-header {
             background-color: rgba(15, 23, 42, 0.85);
             backdrop-filter: blur(10px);
@@ -136,9 +114,6 @@
             background-color: var(--cat-vfr);
         }
 
-        /* ==========================================================================
-           4. Main Layout & METAR Grid
-           ========================================================================== */
         .main-content {
             flex: 1;
             padding: 2rem 0;
@@ -149,7 +124,7 @@
 
         .metar-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
             gap: 1.5rem;
         }
 
@@ -160,14 +135,103 @@
             padding: 1.25rem;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
+            gap: 1.25rem;
         }
 
-        /* ==========================================================================
-           5. Footer & Responsive Breakpoints
-           ========================================================================== */
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .station-identity {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .icao-badge {
+            font-family: var(--font-mono);
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.75rem;
+            border-radius: var(--radius-md);
+        }
+
+        .station-name {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .obs-time {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .flight-cat {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+        }
+
+        .flight-cat.VFR  { color: var(--cat-vfr);  border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.1); }
+        .flight-cat.MVFR { color: var(--cat-mvfr); border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.1); }
+        .flight-cat.IFR  { color: var(--cat-ifr);  border-color: rgba(251, 113, 133, 0.35); background: rgba(251, 113, 133, 0.1); }
+        .flight-cat.LIFR { color: var(--cat-lifr); border-color: rgba(232, 121, 249, 0.35); background: rgba(232, 121, 249, 0.1); }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .metric-box {
+            background-color: var(--bg-surface-alt);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.75rem;
+        }
+
+        .metric-label {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .sky-condition {
+            grid-column: 1 / -1;
+        }
+
+        .raw-metar-box {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.8125rem;
+            color: var(--accent-primary);
+            word-break: break-word;
+        }
+
         .app-footer {
             border-top: 1px solid var(--border-color);
             padding: 1.25rem 0;
@@ -185,7 +249,6 @@
 </head>
 <body>
 
-    <!-- Header -->
     <header class="app-header">
         <div class="container header-inner">
             <div class="brand">
@@ -193,7 +256,6 @@
                 <span class="brand-tag">WX Tracker</span>
             </div>
 
-            <!-- Live Zulu Clock -->
             <div class="status-slot">
                 <span class="status-dot"></span>
                 <span id="zulu-clock">--:--:--Z</span>
@@ -201,50 +263,99 @@
         </div>
     </header>
 
-    <!-- Main Content -->
     <main class="container main-content">
-
-        <!-- Responsive Card Grid Container -->
-        <section id="metar-grid" class="metar-grid" aria-live="polite">
-
-            <!-- KSGS Widget Card -->
-            <article class="metar-card">
-                <a href="https://metar-taf.com/metar/KSGS" id="metartaf-56AWZZ8S" style="font-size:18px; font-weight:500; color:#f8fafc; width:100%; max-width:350px; height:278px; display:block">
-                    METAR South St. Paul Municipal/Richard E Fleming Field
-                </a>
-                <script async defer crossorigin="anonymous" src="https://metar-taf.com/embed-js/KSGS?bg_color=0f172a&temp=f&layout=landscape&visibility=mi&qnh=inHg&rh=rh&target=56AWZZ8S"></script>
-            </article>
-
-            <!-- Paste additional <article class="metar-card"> blocks here for more stations -->
-
-        </section>
-
+        <section id="metar-grid" class="metar-grid" aria-live="polite"></section>
     </main>
 
-    <!-- Footer -->
     <footer class="app-footer">
         <div class="container">
-            AeroMETAR &bull; Aviation Weather Dashboard
+            AeroMETAR &bull; Live FAA Aviation Weather Data
         </div>
     </footer>
 
-    <!-- Live Zulu Clock Script -->
     <script>
-        const zuluClock = document.getElementById('zulu-clock');
+        // Add or remove airport ICAO codes in this list:
+        const STATIONS = ['KSGS'];
 
+        // 1. Live Zulu Clock
+        const zuluClock = document.getElementById('zulu-clock');
         function updateZuluClock() {
             const now = new Date();
-            const hours = String(now.getUTCHours()).padStart(2, '0');
-            const minutes = String(now.getUTCMinutes()).padStart(2, '0');
-            const seconds = String(now.getUTCSeconds()).padStart(2, '0');
+            const h = String(now.getUTCHours()).padStart(2, '0');
+            const m = String(now.getUTCMinutes()).padStart(2, '0');
+            const s = String(now.getUTCSeconds()).padStart(2, '0');
+            zuluClock.textContent = `${h}:${m}:${s}Z`;
+        }
+        updateZuluClock();
+        setInterval(updateZuluClock, 1000);
 
-            if (zuluClock) {
-                zuluClock.textContent = `${hours}:${minutes}:${seconds}Z`;
+        // 2. Fetch Live METARs from FAA Aviation Weather Center
+        async function loadMetars() {
+            const grid = document.getElementById('metar-grid');
+            const url = `https://aviationweather.gov/api/data/metar?ids=${STATIONS.join(',')}&format=json`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                grid.innerHTML = data.map(m => {
+                    const cat = m.fltCat || 'VFR';
+                    const wind = m.wspd === 0 ? 'Calm' : `${String(m.wdir ?? 'VRB').padStart(3, '0')}° at ${m.wspd} kt${m.wgst ? ` (G${m.wgst})` : ''}`;
+                    const vis = m.visib !== undefined ? `${m.visib} SM` : '--';
+                    const altim = m.altim ? `${(m.altim * 0.02953).toFixed(2)} inHg` : '--';
+                    const tempF = m.temp !== undefined ? `${Math.round(m.temp * 9/5 + 32)}°F (${m.temp}°C)` : '--';
+                    const dewpF = m.dewp !== undefined ? `${Math.round(m.dewp * 9/5 + 32)}°F (${m.dewp}°C)` : '--';
+                    const sky = (m.clouds && m.clouds.length)
+                        ? m.clouds.map(c => `${c.cover}${c.base ? ` at ${c.base.toLocaleString()} ft` : ''}`).join(', ')
+                        : 'Clear';
+
+                    return `
+                        <article class="metar-card">
+                            <div class="card-header">
+                                <div class="station-identity">
+                                    <span class="icao-badge">${m.icaoId}</span>
+                                    <div>
+                                        <div class="station-name">${m.name || m.icaoId}</div>
+                                        <div class="obs-time">Observed: ${m.reportTime || '--'}</div>
+                                    </div>
+                                </div>
+                                <span class="flight-cat ${cat}">${cat}</span>
+                            </div>
+
+                            <div class="metrics-grid">
+                                <div class="metric-box">
+                                    <div class="metric-label">Wind</div>
+                                    <div class="metric-value">${wind}</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-label">Visibility</div>
+                                    <div class="metric-value">${vis}</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-label">Altimeter</div>
+                                    <div class="metric-value">${altim}</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-label">Temp / Dewpoint</div>
+                                    <div class="metric-value">${tempF} / ${dewpF}</div>
+                                </div>
+                                <div class="metric-box sky-condition">
+                                    <div class="metric-label">Sky Condition</div>
+                                    <div class="metric-value">${sky}</div>
+                                </div>
+                            </div>
+
+                            <div class="raw-metar-box">${m.rawOb}</div>
+                        </article>
+                    `;
+                }).join('');
+            } catch (err) {
+                grid.innerHTML = `<div class="metar-card">Unable to load live METAR data. Check your network connection or CORS settings.</div>`;
             }
         }
 
-        updateZuluClock();
-        setInterval(updateZuluClock, 1000);
+        loadMetars();
+        setInterval(loadMetars, 60000); // Auto-refresh every 60 seconds
     </script>
 </body>
 </html>
