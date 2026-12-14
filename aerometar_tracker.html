@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroMETAR | Aviation Weather Tracker</title>
+
+    <!-- Modern Fonts: Inter (UI) & JetBrains Mono (Aviation Telemetry/Data) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           1. CSS Custom Properties (Theme Variables)
+           ========================================================================== */
+        :root {
+            --bg-body: #090d16;
+            --bg-surface: #0f172a;
+            --bg-surface-alt: #0b1120;
+            --bg-input: #060911;
+
+            --border-color: #1e293b;
+            --border-focus: #38bdf8;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --accent-primary: #38bdf8;
+            --accent-hover: #7dd3fc;
+            --accent-text: #090d16;
+
+            /* FAA Flight Category Colors (Ready to apply to badges) */
+            --cat-vfr: #34d399;
+            --cat-mvfr: #38bdf8;
+            --cat-ifr: #fb7185;
+            --cat-lifr: #e879f9;
+
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            --radius-sm: 0.5rem;
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+        }
+
+        /* ==========================================================================
+           2. Base & Reset Styles
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+        }
+
+        /* ==========================================================================
+           3. Header
+           ========================================================================== */
+        .app-header {
+            background-color: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-inner {
+            height: 4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-tag {
+            font-family: var(--font-mono);
+            font-size: 0.6875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            background-color: var(--bg-body);
+            border: 1px solid var(--border-color);
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+        }
+
+        /* Placeholder slot for live Zulu clock or status indicator */
+        .status-slot {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.75rem;
+            border-radius: var(--radius-md);
+        }
+
+        .status-dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            background-color: var(--cat-vfr);
+        }
+
+        /* ==========================================================================
+           4. Main Layout & Input Form
+           ========================================================================== */
+        .main-content {
+            flex: 1;
+            padding: 2rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .input-panel {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+        }
+
+        .metar-form {
+            display: grid;
+            grid-template-columns: 140px 1fr auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.65rem 0.875rem;
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-input:focus {
+            border-color: var(--border-focus);
+        }
+
+        .input-icao {
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-primary);
+            color: var(--accent-text);
+            font-family: var(--font-sans);
+            font-size: 0.875rem;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 0.68rem 1.25rem;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* ==========================================================================
+           5. Responsive METAR Grid & Empty State
+           ========================================================================== */
+        .metar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 1.5rem;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            background-color: rgba(15, 23, 42, 0.35);
+        }
+
+        .empty-state-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-text {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        /* ==========================================================================
+           6. Station Card Template Styles (For your dynamically generated cards)
+           ========================================================================== */
+        .metar-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .station-identity {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .icao-badge {
+            font-family: var(--font-mono);
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.75rem;
+            border-radius: var(--radius-md);
+        }
+
+        .obs-time {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: block;
+            margin-top: 0.25rem;
+        }
+
+        /* Flight Category Badges (Add class .vfr, .mvfr, .ifr, or .lifr) */
+        .flight-cat {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .flight-cat.vfr  { color: var(--cat-vfr);  border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.1); }
+        .flight-cat.mvfr { color: var(--cat-mvfr); border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.1); }
+        .flight-cat.ifr  { color: var(--cat-ifr);  border-color: rgba(251, 113, 133, 0.35); background: rgba(251, 113, 133, 0.1); }
+        .flight-cat.lifr { color: var(--cat-lifr); border-color: rgba(232, 121, 249, 0.35); background: rgba(232, 121, 249, 0.1); }
+
+        .btn-remove {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            padding: 0.35rem 0.6rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+        }
+
+        .btn-remove:hover {
+            color: var(--cat-ifr);
+            border-color: var(--border-color);
+            background-color: var(--bg-input);
+        }
+
+        /* Decoded Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .metric-box {
+            background-color: var(--bg-surface-alt);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.75rem;
+        }
+
+        .metric-label {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .sky-condition {
+            grid-column: 1 / -1;
+        }
+
+        /* Raw METAR Footer */
+        .raw-metar-box {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.8125rem;
+            color: var(--accent-primary);
+            word-break: break-word;
+        }
+
+        /* ==========================================================================
+           7. Footer & Responsive Breakpoints
+           ========================================================================== */
+        .app-footer {
+            border-top: 1px solid var(--border-color);
+            padding: 1.25rem 0;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 768px) {
+            .metar-form {
+                grid-template-columns: 1fr;
+            }
+
+            .metar-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="container header-inner">
+            <div class="brand">
+                <h1 class="brand-title">AeroMETAR</h1>
+                <span class="brand-tag">WX Tracker</span>
+            </div>
+
+            <!-- Hook: Update #zulu-clock with your live UTC time logic -->
+            <div class="status-slot">
+                <span class="status-dot"></span>
+                <span id="zulu-clock">--:--:--Z</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container main-content">
+
+        <!-- Input Section -->
+        <section class="input-panel" aria-label="Add METAR Report">
+            <form id="metar-form" class="metar-form">
+                <div class="form-group">
+                    <label for="icao-input" class="form-label">Station ICAO</label>
+                    <input
+                        type="text"
+                        id="icao-input"
+                        class="form-input input-icao"
+                        maxlength="4"
+                        placeholder="ICAO"
+                        autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="metar-input" class="form-label">Raw METAR String</label>
+                    <input
+                        type="text"
+                        id="metar-input"
+                        class="form-input"
+                        placeholder="Paste raw METAR string here..."
+                        autocomplete="off"
+                        required>
+                </div>
+
+                <button type="submit" id="add-metar-btn" class="btn-primary">
+                    Add METAR
+                </button>
+            </form>
+        </section>
+
+        <!-- Responsive Card Grid Container -->
+        <section id="metar-grid" class="metar-grid" aria-live="polite">
+            <!-- Empty State Placeholder (Hide or remove this when cards are added) -->
+            <div id="empty-state" class="empty-state">
+                <h2 class="empty-state-title">No METARs Tracked Yet</h2>
+                <p class="empty-state-text">
+                    Enter a station ICAO and paste a raw METAR report above to populate your weather board.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Reusable HTML <template> for Station Cards -->
+    <!-- Clone this template in JS using: document.getElementById('metar-card-template').content.cloneNode(true) -->
+    <template id="metar-card-template">
+        <article class="metar-card">
+            <div class="card-header">
+                <div class="station-identity">
+                    <span class="icao-badge" data-field="icao">----</span>
+                    <div>
+                        <span class="flight-cat" data-field="category">CAT</span>
+                        <span class="obs-time" data-field="time">--:--Z</span>
+                    </div>
+                </div>
+                <button type="button" class="btn-remove" data-action="remove" title="Remove Station">✕</button>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <div class="metric-label">Wind</div>
+                    <div class="metric-value" data-field="wind">--</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Visibility</div>
+                    <div class="metric-value" data-field="visibility">--</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Altimeter</div>
+                    <div class="metric-value" data-field="altimeter">--</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Temp / Dewpoint</div>
+                    <div class="metric-value" data-field="temp">--</div>
+                </div>
+                <div class="metric-box sky-condition">
+                    <div class="metric-label">Sky Condition</div>
+                    <div class="metric-value" data-field="sky">--</div>
+                </div>
+            </div>
+
+            <div class="raw-metar-box" data-field="raw">
+                <!-- Raw METAR string goes here -->
+            </div>
+        </article>
+    </template>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="container">
+            AeroMETAR &bull; Aviation Weather Dashboard Skeleton
+        </div>
+    </footer>
+
+    <!-- ==========================================================================
+         JavaScript Hooks (Ready for your custom parsing, storage, & UI logic)
+         ========================================================================== -->
+    <script>
+        // DOM Element References
+        const metarForm = document.getElementById('metar-form');
+        const icaoInput = document.getElementById('icao-input');
+        const metarInput = document.getElementById('metar-input');
+        const metarGrid = document.getElementById('metar-grid');
+        const emptyState = document.getElementById('empty-state');
+        const cardTemplate = document.getElementById('metar-card-template');
+        const zuluClock = document.getElementById('zulu-clock');
+
+        // Form Submission Hook
+        metarForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            const icao = icaoInput.value.trim().toUpperCase();
+            const rawMetar = metarInput.value.trim().toUpperCase();
+
+            if (!rawMetar) return;
+
+            // TODO: Add your METAR parsing logic here
+            // TODO: Clone `cardTemplate`, populate `[data-field="..."]` elements, and append to `metarGrid`
+            // TODO: Hide `emptyState` when cards are present and save state (e.g., localStorage)
+
+            console.log('Submitted:', { icao, rawMetar });
+
+            // Clear inputs after submission
+            metarForm.reset();
+        });
+
+        // TODO: Add your Zulu clock interval, card deletion listener, and localStorage initialization here
+    </script>
+</body>
+</html>
